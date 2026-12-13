@@ -1,0 +1,24 @@
+name: Keep-Alive n8n Render Free
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-healthz:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /healthz no Render
+        env:
+          N8N_HEALTH_URL: ${{ vars.N8N_HEALTH_URL }}
+        run: |
+          if [ -z "$N8N_HEALTH_URL" ]; then
+            echo "Defina a Repository Variable N8N_HEALTH_URL (ex: https://n8n-cerebro-cloud.onrender.com/healthz) em Settings > Secrets and variables > Actions > Variables."
+            exit 0
+          fi
+          HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 45 "$N8N_HEALTH_URL" || echo "000")
+          echo "GET $N8N_HEALTH_URL -> HTTP $HTTP_CODE"
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "Aviso: servico pode estar acordando do spin-down (HTTP $HTTP_CODE)."
+          fi

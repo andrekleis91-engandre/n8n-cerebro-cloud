@@ -1,0 +1,37 @@
+# n8n na Nuvem (Render Free + Neon Postgres + MCP Cérebro)
+
+Deploy 100% gratuito e persistente do **n8n** na nuvem, sem rodar processos locais no computador e já preparado para se conectar autenticado ao **MCP do Cérebro** (`https://cerebro-mcp.andrekleis91.workers.dev/mcp`).
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/andrekleis91-engandre/n8n-cerebro-cloud)
+
+## Por que esta arquitetura funciona no Free Tier
+
+- **Render Free (512 MB RAM, 750h/mês)**: executa o container oficial `n8nio/n8n:latest` com heap limitado (`NODE_OPTIONS=--max-old-space-size=384`), poda automática de execuções (`EXECUTIONS_DATA_PRUNE=true`, 72h), `N8N_PROXY_HOPS=1`, porta dinâmica (`${PORT:-10000}`) e health check nativo em `/healthz`.
+- **Neon Postgres Always Free**: persiste usuários, credenciais criptografadas e workflows fora do disco efêmero do Render (nunca use o Postgres gratuito do Render, que expira). Conexão protegida por TLS (`DB_POSTGRESDB_SSL_ENABLED=true`).
+- **Segurança**: `N8N_ENCRYPTION_KEY` é gerada automaticamente pelo Render (`generateValue: true`). Nenhum segredo fica gravado neste repositório.
+
+## Passo a Passo do Deploy em 1 Clique
+
+1. Clique no botão **Deploy to Render** acima (ou acesse `https://render.com/deploy?repo=https://github.com/andrekleis91-engandre/n8n-cerebro-cloud`).
+2. Na tela de variáveis do Blueprint no Render, preencha os dados do seu banco **Neon Postgres**:
+   - `DB_POSTGRESDB_HOST` (ex.: `ep-seu-endpoint.sa-east-1.aws.neon.tech`)
+   - `DB_POSTGRESDB_DATABASE` (ex.: `neondb` ou um database dedicado `n8n`)
+   - `DB_POSTGRESDB_USER` e `DB_POSTGRESDB_PASSWORD`
+3. Após o primeiro deploy gerar a URL pública (`https://n8n-cerebro-cloud.onrender.com`), atualize no Render:
+   - `WEBHOOK_URL=https://<sua-url>.onrender.com/`
+   - `N8N_EDITOR_BASE_URL=https://<sua-url>.onrender.com/`
+4. Abra a URL pública, crie sua conta de administrador do n8n e importe `workflows/cerebro-mcp-bridge.json`.
+5. No nó **Chamar Cerebro MCP**, crie uma credencial **HTTP Header Auth** no cofre do n8n:
+   - **Name**: `Authorization`
+   - **Value**: `Bearer <SEU_CEREBRO_TOKEN>`
+
+## Estratégia contra Hibernação (15 minutos do Render Free)
+
+O plano gratuito do Render hiberna serviços após 15 minutos sem tráfego HTTP.
+
+1. **Camada 1 (GitHub Actions incluído)**: vá em **Settings > Secrets and variables > Actions > Variables** neste repositório e crie `N8N_HEALTH_URL` com valor `https://<sua-url>.onrender.com/healthz`. O workflow `.github/workflows/keep-alive.yml` faz ping periódico a cada 10 minutos.
+2. **Camada 2 Recomendada (Ping exato sem jitter)**: como o cron do GitHub Actions pode atrasar em horários de pico, cadastre `https://<sua-url>.onrender.com/healthz` no **cron-job.org** ou **UptimeRobot Free** com intervalo de 5 a 10 minutos para manter webhooks sempre responsivos.
+
+## Catálogo de Workflows Prontos
+
+Consulte no Cérebro a fonte `fonte-catalogo-n8n-workflows-zie619` (15 categorias e 181 integrações do repositório `Zie619/n8n-workflows`) para importar apenas os fluxos JSON necessários sob demanda.

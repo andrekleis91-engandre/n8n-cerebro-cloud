@@ -1,0 +1,50 @@
+services:
+  - type: web
+    name: n8n-cerebro-cloud
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DB_TYPE
+        value: postgresdb
+      - key: DB_POSTGRESDB_HOST
+        sync: false
+      - key: DB_POSTGRESDB_PORT
+        value: "5432"
+      - key: DB_POSTGRESDB_DATABASE
+        value: neondb
+      - key: DB_POSTGRESDB_USER
+        sync: false
+      - key: DB_POSTGRESDB_PASSWORD
+        sync: false
+      - key: DB_POSTGRESDB_SSL_ENABLED
+        value: "true"
+      - key: DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED
+        value: "true"
+      - key: N8N_ENCRYPTION_KEY
+        generateValue: true
+      - key: N8N_LISTEN_ADDRESS
+        value: "0.0.0.0"
+      - key: N8N_PROXY_HOPS
+        value: "1"
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=384"
+      - key: GENERIC_TIMEZONE
+        value: "America/Sao_Paulo"
+      - key: TZ
+        value: "America/Sao_Paulo"
+      - key: WEBHOOK_URL
+        sync: false
+      - key: N8N_EDITOR_BASE_URL
+        sync: false
+      - key: EXECUTIONS_DATA_PRUNE
+        value: "true"
+      - key: EXECUTIONS_DATA_MAX_AGE
+        value: "72"
+      - key: N8N_DIAGNOSTICS_ENABLED
+        value: "false"
+      - key: N8N_METRICS
+        value: "false"

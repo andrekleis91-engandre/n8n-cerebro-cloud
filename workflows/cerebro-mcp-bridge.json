@@ -1,0 +1,152 @@
+{
+  "name": "Cerebro MCP Bridge (Resumo, Lembrar, Memorizar, Sonhar)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cerebro-mcp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger-1",
+      "name": "Webhook Entrada",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "Teste Manual (Resumo)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: 'tools/call', params: { name: $json.body?.tool || $json.tool || 'resumo', arguments: $json.body?.arguments || $json.arguments || {} } }) }}",
+        "options": {}
+      },
+      "id": "build-rpc-1",
+      "name": "Montar JSON-RPC 2.0",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        480,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cerebro-mcp.andrekleis91.workers.dev/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: 'tools/call', params: { name: $json.params?.name || 'resumo', arguments: $json.params?.arguments || {} } }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "http-mcp-1",
+      "name": "Chamar Cerebro MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        380
+      ],
+      "notesInFlow": true,
+      "notes": "Configure a credencial HTTP Header Auth no n8n com Nome: Authorization e Valor: Bearer <SEU_CEREBRO_TOKEN>"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "respond-1",
+      "name": "Responder Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        980,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Entrada": {
+      "main": [
+        [
+          {
+            "node": "Montar JSON-RPC 2.0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teste Manual (Resumo)": {
+      "main": [
+        [
+          {
+            "node": "Montar JSON-RPC 2.0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar JSON-RPC 2.0": {
+      "main": [
+        [
+          {
+            "node": "Chamar Cerebro MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamar Cerebro MCP": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
