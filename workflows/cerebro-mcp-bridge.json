@@ -9,6 +9,7 @@
         "options": {}
       },
       "id": "webhook-trigger-1",
+      "webhookId": "8d2b6d90-5b7a-4b11-9c44-2e1c4a9f0011",
       "name": "Webhook Entrada",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -31,7 +32,7 @@
     {
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "={{ JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: 'tools/call', params: { name: $json.body?.tool || $json.tool || 'resumo', arguments: $json.body?.arguments || $json.arguments || {} } }) }}",
+        "jsonOutput": "={{ JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: 'tools/call', params: { name: $json.body?.tool || $json.tool || 'resumo', arguments: $json.body?.arguments || $json.arguments || {} }, _fromWebhook: Boolean($json.headers && $json.webhookUrl) }) }}",
         "options": {}
       },
       "id": "build-rpc-1",
@@ -58,13 +59,13 @@
             },
             {
               "name": "Accept",
-              "value": "application/json"
+              "value": "application/json, text/event-stream"
             }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method: 'tools/call', params: { name: $json.params?.name || 'resumo', arguments: $json.params?.arguments || {} } }) }}",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: $json.id || Date.now(), method: 'tools/call', params: { name: $json.params?.name || 'resumo', arguments: $json.params?.arguments || {} } }) }}",
         "options": {
           "timeout": 30000
         }
@@ -78,7 +79,40 @@
         380
       ],
       "notesInFlow": true,
-      "notes": "Configure a credencial HTTP Header Auth no n8n com Nome: Authorization e Valor: Bearer <SEU_CEREBRO_TOKEN>"
+      "notes": "Configure a credencial HTTP Header Auth no n8n com Name: Authorization e Value: Bearer <SEU_CEREBRO_TOKEN>"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "is-webhook-cond-1",
+              "leftValue": "={{ $('Montar JSON-RPC 2.0').item.json._fromWebhook }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-webhook-1",
+      "name": "Veio de Webhook?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        980,
+        380
+      ]
     },
     {
       "parameters": {
@@ -91,7 +125,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        980,
+        1220,
         300
       ]
     }
@@ -134,11 +168,23 @@
       "main": [
         [
           {
-            "node": "Responder Webhook",
+            "node": "Veio de Webhook?",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Veio de Webhook?": {
+      "main": [
+        [
+          {
+            "node": "Responder Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },

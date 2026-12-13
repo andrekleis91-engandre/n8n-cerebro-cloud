@@ -6,24 +6,26 @@ Deploy 100% gratuito e persistente do **n8n** na nuvem, sem rodar processos loca
 
 ## Por que esta arquitetura funciona no Free Tier
 
-- **Render Free (512 MB RAM, 750h/mês)**: executa o container oficial `n8nio/n8n:latest` com heap limitado (`NODE_OPTIONS=--max-old-space-size=384`), poda automática de execuções (`EXECUTIONS_DATA_PRUNE=true`, 72h), `N8N_PROXY_HOPS=1`, porta dinâmica (`${PORT:-10000}`) e health check nativo em `/healthz`.
-- **Neon Postgres Always Free**: persiste usuários, credenciais criptografadas e workflows fora do disco efêmero do Render (nunca use o Postgres gratuito do Render, que expira). Conexão protegida por TLS (`DB_POSTGRESDB_SSL_ENABLED=true`).
+- **Render Free (512 MB RAM, 750h/mês)**: executa o container oficial `n8nio/n8n:latest` preservando `tini` como PID 1 via `/docker-entrypoint.sh`, com heap limitado (`NODE_OPTIONS=--max-old-space-size=384`), poda automática de execuções (`EXECUTIONS_DATA_PRUNE=true`, 72h), `N8N_PROXY_HOPS=1`, porta dinâmica (`${PORT:-10000}`) e health check nativo em `/healthz`.
+- **Neon Postgres Always Free**: persiste usuários, credenciais criptografadas e workflows fora do disco efêmero do Render (nunca use o Postgres gratuito do Render, que expira). Use o **endpoint direto do Neon (sem `-pooler`)** e um database dedicado (`n8n`) para evitar colisões de tabela com `neondb` e garantir migrações TypeORM limpas sob TLS (`DB_POSTGRESDB_SSL_ENABLED=true`).
 - **Segurança**: `N8N_ENCRYPTION_KEY` é gerada automaticamente pelo Render (`generateValue: true`). Nenhum segredo fica gravado neste repositório.
 
 ## Passo a Passo do Deploy em 1 Clique
 
-1. Clique no botão **Deploy to Render** acima (ou acesse `https://render.com/deploy?repo=https://github.com/andrekleis91-engandre/n8n-cerebro-cloud`).
-2. Na tela de variáveis do Blueprint no Render, preencha os dados do seu banco **Neon Postgres**:
-   - `DB_POSTGRESDB_HOST` (ex.: `ep-seu-endpoint.sa-east-1.aws.neon.tech`)
-   - `DB_POSTGRESDB_DATABASE` (ex.: `neondb` ou um database dedicado `n8n`)
+1. No painel do **Neon**, crie um database dedicado chamado `n8n` (ou informe outro banco exclusivo) e copie o **host direto** (sem `-pooler`, ex.: `ep-seu-endpoint.sa-east-1.aws.neon.tech`).
+2. Clique no botão **Deploy to Render** acima (ou acesse `https://render.com/deploy?repo=https://github.com/andrekleis91-engandre/n8n-cerebro-cloud`).
+3. Na tela de variáveis do Blueprint no Render, preencha:
+   - `DB_POSTGRESDB_HOST` (host direto do Neon)
+   - `DB_POSTGRESDB_DATABASE` (`n8n`, padrão do Blueprint)
    - `DB_POSTGRESDB_USER` e `DB_POSTGRESDB_PASSWORD`
-3. Após o primeiro deploy gerar a URL pública (`https://n8n-cerebro-cloud.onrender.com`), atualize no Render:
+4. Após o primeiro deploy gerar a URL pública (`https://n8n-cerebro-cloud.onrender.com`), atualize no Render:
    - `WEBHOOK_URL=https://<sua-url>.onrender.com/`
    - `N8N_EDITOR_BASE_URL=https://<sua-url>.onrender.com/`
-4. Abra a URL pública, crie sua conta de administrador do n8n e importe `workflows/cerebro-mcp-bridge.json`.
-5. No nó **Chamar Cerebro MCP**, crie uma credencial **HTTP Header Auth** no cofre do n8n:
+5. Abra a URL pública, crie sua conta de administrador do n8n e importe `workflows/cerebro-mcp-bridge.json`.
+6. No nó **Chamar Cerebro MCP**, crie uma credencial **HTTP Header Auth** no cofre do n8n:
    - **Name**: `Authorization`
    - **Value**: `Bearer <SEU_CEREBRO_TOKEN>`
+7. Clique em **Test workflow** (usa `Teste Manual (Resumo)` e termina de forma limpa sem erro no nó de webhook) ou envie um `POST` ao webhook `/webhook/cerebro-mcp` com `{"tool": "lembrar", "arguments": {"query": "psicologia", "limite": 3}}`.
 
 ## Estratégia contra Hibernação (15 minutos do Render Free)
 

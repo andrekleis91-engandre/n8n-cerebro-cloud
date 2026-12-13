@@ -15,7 +15,7 @@ services:
       - key: DB_POSTGRESDB_PORT
         value: "5432"
       - key: DB_POSTGRESDB_DATABASE
-        value: neondb
+        value: n8n
       - key: DB_POSTGRESDB_USER
         sync: false
       - key: DB_POSTGRESDB_PASSWORD
@@ -30,6 +30,8 @@ services:
         value: "0.0.0.0"
       - key: N8N_PROXY_HOPS
         value: "1"
+      - key: N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS
+        value: "true"
       - key: NODE_OPTIONS
         value: "--max-old-space-size=384"
       - key: GENERIC_TIMEZONE
