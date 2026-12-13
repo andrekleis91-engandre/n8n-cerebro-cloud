@@ -1,0 +1,44 @@
+# Template complementar para subir o servidor remoto czlonkowski/n8n-mcp no Render Free sob demanda.
+# Mantido separado de render.yaml para nao interferir no Blueprint principal do n8n.
+# Como usar no Render:
+#   Opcao 1: New > Web Service > Existing Image > ghcr.io/czlonkowski/n8n-mcp:latest (copiando as envVars abaixo)
+#   Opcao 2: Criar um repositorio ou Blueprint dedicado usando este arquivo como render.yaml.
+
+services:
+  - type: web
+    name: n8n-mcp-cerebro-cloud
+    runtime: image
+    image:
+      url: ghcr.io/czlonkowski/n8n-mcp:latest
+    plan: free
+    region: oregon
+    healthCheckPath: /health
+    envVars:
+      - key: MCP_MODE
+        value: http
+      - key: HOST
+        value: "0.0.0.0"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: NODE_OPTIONS
+        value: "--max-old-space-size=384"
+      - key: AUTH_TOKEN
+        generateValue: true
+      - key: WEBHOOK_SECURITY_MODE
+        value: strict
+      - key: AUTH_RATE_LIMIT_WINDOW
+        value: "900000"
+      - key: AUTH_RATE_LIMIT_MAX
+        value: "20"
+      - key: N8N_MCP_TELEMETRY_DISABLED
+        value: "true"
+      - key: N8N_API_URL
+        sync: false
+      - key: N8N_API_KEY
+        sync: false
+      - key: N8N_MCP_ACCESS_TOKEN
+        sync: false

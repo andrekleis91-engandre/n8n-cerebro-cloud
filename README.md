@@ -37,3 +37,9 @@ O plano gratuito do Render hiberna serviços após 15 minutos sem tráfego HTTP.
 ## Catálogo de Workflows Prontos
 
 Consulte no Cérebro a fonte `fonte-catalogo-n8n-workflows-zie619` (15 categorias e 181 integrações do repositório `Zie619/n8n-workflows`) para importar apenas os fluxos JSON necessários sob demanda.
+
+## Operação por Agentes IA com `czlonkowski/n8n-mcp`
+
+Para permitir que Antigravity, Claude Code e Cursor criem, depurem, validem e testem workflows diretamente nesta instância n8n (4.104 nodes e 2.352 templates), consulte:
+- Guia completo + templates MCP para os 3 IDEs: [`docs/n8n-mcp-cloud.md`](docs/n8n-mcp-cloud.md)
+- Template Render Free complementar (imagem oficial `ghcr.io/czlonkowski/n8n-mcp:latest` em `MCP_MODE=http`, separado de `render.yaml`): [`render.n8n-mcp.yaml`](render.n8n-mcp.yaml)
