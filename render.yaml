@@ -5,7 +5,7 @@ services:
     dockerfilePath: ./Dockerfile
     plan: free
     region: oregon
-    healthCheckPath: /healthz
+    healthCheckPath: /healthz/readiness
     autoDeploy: true
     envVars:
       - key: DB_TYPE
@@ -24,21 +24,41 @@ services:
         value: "true"
       - key: DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED
         value: "true"
+      - key: DB_POSTGRESDB_POOL_SIZE
+        value: "5"
+      - key: DB_POSTGRESDB_SESSION_SETTINGS_MODE
+        value: per-connection
+      - key: DB_PING_INTERVAL_SECONDS
+        value: "10"
       - key: N8N_ENCRYPTION_KEY
         generateValue: true
       - key: N8N_LISTEN_ADDRESS
         value: "0.0.0.0"
+      - key: N8N_PORT
+        value: "10000"
       - key: N8N_PROXY_HOPS
         value: "1"
       - key: N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS
         value: "true"
       - key: NODE_OPTIONS
-        value: "--max-old-space-size=384"
+        value: "--max-old-space-size=256"
+      - key: N8N_RUNNERS_MAX_OLD_SPACE_SIZE
+        value: "64"
+      - key: N8N_RUNNERS_MAX_CONCURRENCY
+        value: "2"
+      - key: N8N_PYTHON_ENABLED
+        value: "false"
+      - key: N8N_CONCURRENCY_PRODUCTION_LIMIT
+        value: "5"
+      - key: N8N_SCHEDULER_EXECUTOR_INTERVAL
+        value: "15"
+      - key: N8N_SCHEDULER_MATERIALIZATION_INTERVAL
+        value: "30"
       - key: GENERIC_TIMEZONE
         value: "America/Sao_Paulo"
       - key: TZ
         value: "America/Sao_Paulo"
-      - key: WEBHOOK_URL
+      - key: N8N_WEBHOOK_URL
         sync: false
       - key: N8N_EDITOR_BASE_URL
         sync: false
@@ -46,7 +66,17 @@ services:
         value: "true"
       - key: EXECUTIONS_DATA_MAX_AGE
         value: "72"
+      - key: EXECUTIONS_DATA_PRUNE_MAX_COUNT
+        value: "2000"
       - key: N8N_DIAGNOSTICS_ENABLED
+        value: "false"
+      - key: N8N_VERSION_NOTIFICATIONS_ENABLED
+        value: "false"
+      - key: N8N_PERSONALIZATION_ENABLED
+        value: "false"
+      - key: N8N_HIRING_BANNER_ENABLED
+        value: "false"
+      - key: N8N_DYNAMIC_BANNERS_ENABLED
         value: "false"
       - key: N8N_METRICS
         value: "false"
