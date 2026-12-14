@@ -41,15 +41,21 @@ services:
       - key: N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS
         value: "true"
       - key: NODE_OPTIONS
-        value: "--max-old-space-size=256"
+        value: "--max-old-space-size=336"
       - key: N8N_RUNNERS_MAX_OLD_SPACE_SIZE
-        value: "64"
+        value: "48"
       - key: N8N_RUNNERS_MAX_CONCURRENCY
         value: "2"
+      - key: N8N_RUNNERS_GRANT_TOKEN_TTL
+        value: "120"
       - key: N8N_PYTHON_ENABLED
         value: "false"
       - key: N8N_CONCURRENCY_PRODUCTION_LIMIT
         value: "5"
+      - key: N8N_DISABLED_MODULES
+        value: "insights,agent-evals,knowledge"
+      - key: N8N_SCHEDULER_ENABLED
+        value: "false"
       - key: N8N_SCHEDULER_EXECUTOR_INTERVAL
         value: "15"
       - key: N8N_SCHEDULER_MATERIALIZATION_INTERVAL
